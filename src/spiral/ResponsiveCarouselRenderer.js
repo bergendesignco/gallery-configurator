@@ -278,10 +278,22 @@ export function attachResponsiveCarousel(carousel, {textureSource=card=>card.que
     }
     pointerLocation = null; hovered = null;
   };
+  on(canvas, 'click', event => {
+    if (root.dataset.allowDragging !== 'false') return;
+    const hit = pick(event);
+    if (!hit) return;
+    const bounds = hit.card.buttonBounds;
+    const uv = hit.hitUv;
+    if (bounds && uv.x >= bounds.left && uv.x <= bounds.right && 1 - uv.y >= bounds.top && 1 - uv.y <= bounds.bottom) {
+      location.assign(hit.card.dataset.buttonLink);
+    } else {
+      carousel.openProject(Number(hit.card.dataset.slideIndex));
+    }
+  });
   on(stage, 'pointermove', event => {
     pointerLocation = event.pointerType === 'mouse' ? { clientX:event.clientX, clientY:event.clientY } : null;
     hovered = event.pointerType === 'mouse' && !carousel.pointer ? pick(event) : null;
-    canvas.style.cursor = carousel.pointer?.dragging ? 'grabbing' : hovered ? 'pointer' : 'grab';
+    canvas.style.cursor = carousel.pointer?.dragging ? 'grabbing' : hovered ? 'pointer' : root.dataset.allowDragging === 'false' ? 'auto' : 'grab';
     draw();
   });
   on(stage, 'pointerleave', () => { pointerLocation = null; hovered = null; draw(); });

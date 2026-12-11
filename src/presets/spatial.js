@@ -41,6 +41,7 @@ export function mountSpatial(ctx) {
 
   const canvas = nativeList?.track ?? document.createElement('div');
   canvas.classList.add('gc-spatial-canvas');
+  canvas.classList.toggle('gc-drag-disabled', options.allowDragging === false);
   if (nativeList) canvas.classList.add('gc-spatial-native-track');
   canvas.setAttribute('role', nativeList ? 'list' : 'group');
   canvas.setAttribute('aria-label', labels[kind]);
@@ -48,7 +49,7 @@ export function mountSpatial(ctx) {
   const help = document.createElement('p');
   help.id = id;
   help.className = 'gc-spatial-sr';
-  help.textContent = 'Use the left and right arrow keys to explore items. Press Enter to open an item. You can also drag horizontally.';
+  help.textContent = 'Use the left and right arrow keys to explore items. Press Enter to open an item.' + (options.allowDragging === false ? '' : ' You can also drag horizontally.');
   const live = document.createElement('span');
   live.className = 'gc-spatial-sr';
   live.setAttribute('aria-live', 'polite');
@@ -114,7 +115,7 @@ export function mountSpatial(ctx) {
     }
     const instruction = document.createElement('span');
     instruction.textContent = 'Drag to explore';
-    ringCenter.append(instruction);
+    if (options.allowDragging !== false) ringCenter.append(instruction);
     canvas.after(ringCenter);
   }
   let empty;
@@ -462,6 +463,7 @@ export function mountSpatial(ctx) {
     wake();
   });
   listen(canvas, 'pointerdown', event => {
+    if (options.allowDragging === false) return;
     const card = event.target.closest?.('[data-spatial-index]');
     if (card) select(Number(card.dataset.spatialSourceIndex), false, Number(card.dataset.spatialIndex));
     if (reduced || count < 2 || (event.pointerType === 'mouse' && event.button !== 0)) return;

@@ -295,3 +295,5 @@
   .gc-carousel *, .gc-carousel *::before { transition-duration: 0s !important; }
   .gc-carousel-cursor { display: none; }
 }
+
+.gc-carousel-stage[data-allow-dragging="false"] { cursor: auto; touch-action: auto; }

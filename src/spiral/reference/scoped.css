@@ -186,3 +186,5 @@
 .reference-carousel-shell .spiral-carousel .orbit-strip:first-of-type { border-radius: var(--orbit-card-radius) 0 0 var(--orbit-card-radius); }
 .reference-carousel-shell .spiral-carousel .orbit-strip:last-of-type { border-radius: 0 var(--orbit-card-radius) var(--orbit-card-radius) 0; }
 
+
+.reference-carousel-shell .spiral-carousel[data-allow-dragging="false"] :is(.orbit-stage,.orbit-card,.orbit-webgl) { cursor: auto; touch-action: auto; }

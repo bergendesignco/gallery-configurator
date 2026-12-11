@@ -279,6 +279,7 @@
     }
 
     pointerDown(event) {
+      if (this.root.dataset.allowDragging === 'false') return;
       if (!event.isPrimary) {
         // A second finger belongs to native pinch zoom, never to a tap action.
         if (this.pointer) this.pointerUp({ pointerId: this.pointer.id }, true);

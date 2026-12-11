@@ -132,7 +132,8 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
 
   const stage = element('div', 'gc-carousel-stage');
   stage.tabIndex = count ? 0 : -1;
-  stage.setAttribute('aria-label', 'Gallery. Drag to browse, or use the left and right arrow keys.');
+  stage.dataset.allowDragging = String(options.allowDragging !== false);
+  stage.setAttribute('aria-label', options.allowDragging === false ? 'Gallery. Use the left and right arrow keys.' : 'Gallery. Drag to browse, or use the left and right arrow keys.');
   const track = nativeList?.track ?? element('div', 'gc-carousel-track');
   track.classList.add('gc-carousel-track');
   stage.append(track);
@@ -196,7 +197,7 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
   root.append(status);
   const cursor = element('span', 'gc-carousel-cursor', 'Drag');
   cursor.setAttribute('aria-hidden', 'true');
-  if (options.showDragLabel !== false && (isArc || preset === 'showcase')) stage.append(cursor);
+  if (options.allowDragging !== false && options.showDragLabel !== false && (isArc || preset === 'showcase')) stage.append(cursor);
   host.append(root);
 
   let destroyed = false;
@@ -478,7 +479,7 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
   });
 
   listen(stage, 'pointerdown', event => {
-    if (count < 2 || event.button !== 0 || !event.isPrimary) return;
+    if (options.allowDragging === false || count < 2 || event.button !== 0 || !event.isPrimary) return;
     drag = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       start: position, lastX: event.clientX, lastTime: performance.now(),

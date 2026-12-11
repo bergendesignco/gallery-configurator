@@ -187,6 +187,8 @@ export function mountSpiral(ctx) {
     root.style.borderRadius=options.surfaceRadius+'px';
     root.style.backgroundColor=options.surfaceEnabled?options.surfaceColor:'';
     root.style.setProperty('--gc-hover-time',options.hoverDuration+'ms');
+    root.dataset.allowDragging = String(options.allowDragging !== false);
+    stage.setAttribute('aria-label', options.allowDragging === false ? 'Use the arrow keys to rotate' : 'Drag to rotate or use the arrow keys');
     root.dataset.hoverDuration=options.hoverDuration;
     root.dataset.mirrorColor=options.mirrorOverlay?options.mirrorColor:'#00000000';
     root.dataset.playbackMode=options.playbackMode;

@@ -269,3 +269,5 @@
 @media (prefers-reduced-motion: reduce) {
   .gc-spatial *, .gc-spatial *::before, .gc-spatial *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+.gc-spatial .gc-spatial-canvas.gc-drag-disabled { cursor: auto; touch-action: auto; overflow-x: hidden; }

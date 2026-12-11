@@ -4,7 +4,7 @@ export const cardDesignLayouts = new Set(['spiral','stack','infinite','arc','arc
 export const themeSwatches = { white:'Lightest', lightAccent:'Light', accent:'Accent', darkAccent:'Dark', black:'Darkest' };
 export const designColors = [...additionalPaints,'borderColor','titleColor','descriptionColor','popupColor','popupInk','shadowColor','imageTint','controlFill','controlInk','backColor','spiralRim','background','ink','accent'];
 export const cardDesignDefaults = {
-  showDragLabel:true, showImage:true, showDescription:false, showButton:false, cardPadding:0,
+  allowDragging:true, showDragLabel:true, showImage:true, showDescription:false, showButton:false, cardPadding:0,
   popupImage:true, popupTitle:true, popupDescription:true, popupButton:true,
   popupPadding:0, popupRadius:12, popupCustom:false, popupColor:'#ffffff', popupInk:'#202020',
   descriptionSize:0, descriptionCustom:false, descriptionColor:'#202020',
