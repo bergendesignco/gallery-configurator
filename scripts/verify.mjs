@@ -59,7 +59,7 @@ function checkAuthorPage(code, markerInBody = false, editor = true, saved = fals
       readyState: 'complete',
       head: {append(){}}, body: {append(){},classList:{contains(){return false}}},
       documentElement:{classList:{contains(){return false}}},
-      createElement(){return {setAttribute(){},querySelector(){return {}},style:{}}},
+      createElement(){return {append(){},dataset:{},setAttribute(){},querySelector(){return {}},style:{}}},
       querySelector(selector) {
         if (${markerInBody} && selector.includes('head ')) return null;
         return selector.includes('data-gallery-configure') ? {} : null;

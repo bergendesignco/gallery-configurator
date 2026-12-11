@@ -414,7 +414,13 @@ export function embed({selector,type='gallery',options={},previewSamples=false}=
  const instance={
   update(next={}){if(destroyed)return;const width=current.galleryWidth;current={...mergeOptions(current,next),previewScroll:false};if(gallery){if(current.galleryWidth!==width)syncWidth();syncBlock();syncScroll(current.preset);gallery.update(current);}},
   setEditPreview(enabled){
-   if(destroyed || !editingNativePage() || enabled===editPreview)return;
+   if(destroyed)return;
+   if(!editingNativePage()){
+    if(enabled)mount();
+    else if(gallery)unmount();
+    return;
+   }
+   if(enabled===editPreview)return;
    editPreview=enabled;
    source.classList.toggle('gc-edit-preview',enabled);
    if(!enabled){unmount();return;}

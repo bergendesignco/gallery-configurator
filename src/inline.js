@@ -126,10 +126,13 @@ export function startInline() {
   let panel=null, editing=null, css=null, saving=false, blockEditor=null;
   const cleanups=[];
   const editModeSettings=false;
+  let viewChoice=null, refreshEye=()=>{};
   function apply(record, options) {
     if (record.mounted) record.mounted.instance.update({...options,previewScroll:false});
     else record.mounted=embed({selector:record.source.selector,type:record.source.type,options,previewSamples:author});
     if (record.mounted || record.source.editorBlockFit) record.options={...options};
+    if(viewChoice!==null)record.mounted?.instance.setEditPreview(viewChoice);
+    refreshEye();
     return !!record.mounted;
   }
   function close(focus = true) {
@@ -145,6 +148,7 @@ export function startInline() {
     record.presets.clear();record.shared.clear();
     if (record.installed){apply(record,record.installed);rememberStyle(record,record.installed);}
     else {record.mounted?.destroy();record.mounted=null;record.options=null;}
+    refreshEye();
   }
   function open(record,trigger=record.button) {
     if (editingNativePage() && !editModeSettings) return;
@@ -252,13 +256,29 @@ export function startInline() {
     const eye=document.createElement('button');
     eye.type='button';
     eye.className='gc-edit-eye';
-    eye.setAttribute('aria-label','Preview gallery layouts');
-    eye.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span></span>';
-    function updateEye(active=false){
-      eye.setAttribute('aria-pressed',String(active));
-      eye.querySelector('span').textContent=active?'Edit native content':'Preview galleries';
-      eye.hidden=!editingNativePage() || ![...records.values()].some(record=>record.mounted);
+    const dock=document.createElement('div');
+    dock.className='gc-view-dock';
+    const move=document.createElement('button');
+    move.type='button';
+    move.className='gc-view-move';
+    move.textContent='Move to other corner';
+    try{dock.dataset.corner=localStorage.getItem('gc-view-corner')||'right';}catch{}
+    move.onclick=()=>{
+      dock.dataset.corner=dock.dataset.corner==='left'?'right':'left';
+      try{localStorage.setItem('gc-view-corner',dock.dataset.corner);}catch{}
+      eye.focus({preventScroll:true});
+    };
+    eye.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="gc-eye-slash" d="M3 3l18 18"/></svg>';
+    function updateEye(){
+      const mounted=[...records.values()].filter(record=>record.mounted);
+      const active=viewChoice??(!editingNativePage()||mounted.some(r=>r.source.root.classList.contains('gc-edit-preview')));
+      const label=active?(editingNativePage()?'Edit native content':'Show native content'):'Show carousels';
+      eye.dataset.active=String(active);
+      eye.setAttribute('aria-label',label);
+      eye.title=label;
+      dock.hidden=!mounted.length;
     }
+    refreshEye=updateEye;
     // Fluid Engine can replace the block element when entering or leaving Edit.
     function reconnect(record){
       if(!record.mounted || record.source.root.isConnected)return;
@@ -279,21 +299,27 @@ export function startInline() {
       }
     }
     eye.onclick=()=>{
-      const active=eye.getAttribute('aria-pressed')!=='true';
+      const active=eye.dataset.active!=='true';
+      viewChoice=active;
+      close(false);
       for(const record of [...records.values()]){
         reconnect(record);
         record.mounted?.instance.setEditPreview(active);
       }
-      updateEye(active);
+      updateEye();
     };
-    document.body.append(eye);
+    dock.append(eye,move);document.body.append(dock);
     updateEye();
     const stopEye=listenForEditMode(editing=>{
       if(editing && !editModeSettings)close(false);
-      if(!editing)requestAnimationFrame(()=>{if(eye.isConnected)for(const record of [...records.values()])reconnect(record);});
+      requestAnimationFrame(()=>{
+        if(!dock.isConnected)return;
+        for(const record of [...records.values()]){reconnect(record);if(viewChoice!==null)record.mounted?.instance.setEditPreview(viewChoice);}
+        updateEye();
+      });
       updateEye();
     });
-    cleanups.push(()=>{stopEye();eye.remove();});
+    cleanups.push(()=>{stopEye();dock.remove();});
     function attachButton(record) {
       const {source}=record;
       if (!source.selector) return;
@@ -352,7 +378,7 @@ export function startInline() {
           if(editing===record)panel?.update({source:record.source,options:record.options});
         }
         if(editingNativePage() && !previewed.has(record.mounted)){
-          record.mounted.instance.setEditPreview(true); previewed.add(record.mounted); updateEye(true);
+          record.mounted.instance.setEditPreview(viewChoice??true); previewed.add(record.mounted); updateEye();
         }else if(!editingNativePage()) previewed.delete(record.mounted);
       },
       configure:editModeSettings ? (root,trigger)=>{
