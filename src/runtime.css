@@ -97,3 +97,7 @@ body:has(dialog:is(.gc-post-dialog,.gc-dialog,.gc-spiral-dialog):modal) {
   overscroll-behavior: none;
 }
 dialog:is(.gc-post-dialog,.gc-dialog,.gc-spiral-dialog) { overscroll-behavior: contain; }
+
+.gc-stage.gc-display-only-cards :is(.gc-carousel-stage,.gc-spatial-canvas,.gc-card,.gc-carousel-card,.gc-spatial-card,.orbit-stage,.orbit-card,.orbit-webgl) { cursor: default; }
+.gc-stage.gc-display-only-cards :is(.gc-card,.gc-carousel-card,.gc-spatial-card) a[href] { cursor: pointer; }
+.gc-stage.gc-display-only-cards .reference-carousel-shell .spiral-carousel[data-allow-dragging="false"] :is(.orbit-stage,.orbit-card,.orbit-webgl) { cursor: default; }

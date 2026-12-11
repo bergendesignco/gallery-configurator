@@ -293,7 +293,11 @@ export function attachResponsiveCarousel(carousel, {textureSource=card=>card.que
   on(stage, 'pointermove', event => {
     pointerLocation = event.pointerType === 'mouse' ? { clientX:event.clientX, clientY:event.clientY } : null;
     hovered = event.pointerType === 'mouse' && !carousel.pointer ? pick(event) : null;
-    canvas.style.cursor = carousel.pointer?.dragging ? 'grabbing' : hovered ? 'pointer' : root.dataset.allowDragging === 'false' ? 'auto' : 'grab';
+    const bounds = hovered?.card.buttonBounds;
+    const uv = hovered?.hitUv;
+    const overButton = bounds && hovered.card.dataset.buttonLink && uv.x >= bounds.left && uv.x <= bounds.right && 1 - uv.y >= bounds.top && 1 - uv.y <= bounds.bottom;
+    if (root.closest('.gc-display-only-cards')) canvas.style.cursor = overButton ? 'pointer' : 'default';
+    else canvas.style.cursor = carousel.pointer?.dragging ? 'grabbing' : hovered ? 'pointer' : root.dataset.allowDragging === 'false' ? 'auto' : 'grab';
     draw();
   });
   on(stage, 'pointerleave', () => { pointerLocation = null; hovered = null; draw(); });
@@ -308,7 +312,7 @@ export function attachResponsiveCarousel(carousel, {textureSource=card=>card.que
     });
     draw();
   });
-  on(root,'playground-change',()=>{syncArt();draw();});
+  on(root,'playground-change',()=>{canvas.style.cursor='';syncArt();draw();});
   on(root,'artwork-change',()=>{syncArt();draw();});
   on(root,'slot-guides-change',draw);
   on(canvas, 'webglcontextlost', event => {

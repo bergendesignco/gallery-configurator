@@ -179,6 +179,7 @@ export function mountGallery(host,items,initial={},nativeList=null){
   return resolved;
  }
  function styleHost(){
+  host.classList.toggle('gc-display-only-cards', options.allowDragging === false && options.clickAction === 'none');
   host.classList.toggle('gc-hide-controls',options.showControls===false);
   const design=renderOptions();
   styleAppearance(host,design);
