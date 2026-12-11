@@ -19,7 +19,7 @@ function button(className, label, text) {
   return node;
 }
 
-function measureArc(preset, width, cardWidth, cardHeight, depth, gap) {
+function measureArc(preset, width, cardWidth, cardHeight, depth, gap, maxDrop = Infinity) {
   const halfWidth = cardWidth / 2;
   const halfHeight = cardHeight / 2;
   const maxHalfStep = 0.26;
@@ -33,6 +33,8 @@ function measureArc(preset, width, cardWidth, cardHeight, depth, gap) {
     // Keep the visible sweep on the rising face of the circle. In particular,
     // a very tall caption mustn't turn the viewport edge into a vertical drop.
     halfHeight + Math.max(minInner, edge / Math.sin(Math.PI / 3)),
+    // A wider, height-fitted stage must cover its edges within the same drop.
+    Number.isFinite(maxDrop) ? halfHeight + (edge * edge / maxDrop + maxDrop) / 2 : 0,
   );
   const inner = radius - halfHeight;
   const cornerAngle = Math.atan2(halfWidth, inner);
@@ -371,19 +373,24 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
 
   function measure() {
     const lastWidth = width;
+    const previousCardWidth = cardWidth;
     width = stage.clientWidth;
     const maxFraction = phoneWidthOverride ? 1 : preset === 'timed' ? 0.86 : preset === 'infinite' && width > 660 ? 0.48 : 0.76;
-    const nextWidth = Math.max(80, Math.min(configuredWidth, width * maxFraction));
+    const sourceWidth = isArc ? root.clientWidth : width;
+    const nextWidth = Math.max(80, Math.min(configuredWidth, sourceWidth * maxFraction));
     if (nextWidth !== cardWidth) {
       cardWidth = nextWidth;
       track.style.setProperty('--gc-carousel-slot-width', `${cardWidth}px`);
     }
     if (swept) {
       const nextHeight = track.offsetHeight;
-      if (width !== lastWidth || nextHeight !== trackHeight) {
+      if (isArc || width !== lastWidth || previousCardWidth !== nextWidth || nextHeight !== trackHeight) {
         trackHeight = nextHeight;
-        if (isArc) arc = measureArc(preset, width, cardWidth, trackHeight, depth, gap);
-        const bounds = arc ?? measureFan(cardWidth, trackHeight, depth);
+        const bounds = isArc ? measureArc(preset, sourceWidth, cardWidth, trackHeight, depth, gap)
+          : measureFan(cardWidth, trackHeight, depth);
+        if (isArc) {
+          arc = width > sourceWidth ? measureArc(preset, width, cardWidth, trackHeight, depth, gap, bounds.below) : bounds;
+        }
         if (count > 1) {
           stage.style.setProperty('--gc-sweep-above', Math.ceil(bounds.above) + 'px');
           stage.style.setProperty('--gc-sweep-below', Math.ceil(bounds.below) + 'px');

@@ -37,6 +37,11 @@ export function fitBlock(slot, host, source) {
       }
       const scale = Math.min(1, budget / Math.max(1, stage.offsetHeight));
       window.style.height = budget + 'px';
+      // The arc scales uniformly to fit the block height. Give its mask and
+      // layout the full block width in those unscaled coordinates.
+      if (root.matches('.gc-preset-arc,.gc-preset-arc-tabs')) {
+        stage.style.width = (window.clientWidth / scale) + 'px';
+      }
       stage.style.setProperty('--gc-block-scale', String(scale));
       stage.style.setProperty('--gc-block-top', Math.max(0,(budget-stage.offsetHeight*scale)/2)+'px');
     } else {
@@ -49,6 +54,6 @@ export function fitBlock(slot, host, source) {
     source.classList.remove('gc-block-bound'); slot.classList.remove('gc-block-slot'); host.classList.remove('gc-block-fit');
     host.style.removeProperty('--gc-block-stage-height');
     const window = host.querySelector('.gc-block-stage-window');
-    if (window) { const stage=window.firstElementChild; stage.style.removeProperty('--gc-block-scale'); stage.style.removeProperty('--gc-block-top'); window.replaceWith(stage); }
+    if (window) { const stage=window.firstElementChild; stage.style.removeProperty('width'); stage.style.removeProperty('--gc-block-scale'); stage.style.removeProperty('--gc-block-top'); window.replaceWith(stage); }
   };
 }
