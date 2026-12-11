@@ -139,7 +139,10 @@ export function mountSpatial(ctx) {
   let wallColumns = 1;
   let position = 0;
   let destination = 0;
-  let autoplayDirection = 1;
+  const stepped = options.playbackMode === 'step';
+  const slotsPerSecond = clamp(number(options.cardsPerMinute, 60 / duration), 1, 60) / 60;
+  let autoplayDirection = options.direction === 'reverse' ? -1 : 1;
+  let elapsed = 0;
   let playing = Boolean(options.autoplay) && !reduced && count > 1;
   let suspended = false;
   let hovered = false;
@@ -263,6 +266,7 @@ export function mountSpatial(ctx) {
 
   function goTo(index, focus = false) {
     if (!count) return;
+    elapsed = 0;
     const nextIndex = wrap(Math.round(number(index, 0)), count);
     const visual = reduced ? { index: nextIndex, target: nextIndex } : nearestSlot(nextIndex);
     select(nextIndex, true, visual.index);
@@ -327,21 +331,26 @@ export function mountSpatial(ctx) {
   function draw(dt) {
     if (reduced || !count || suspended) return false;
     const auto = playing && !(options.pauseOnHover && hovered) && !focused && !drag && inView && !document.hidden;
-    if (auto) {
-      const advance = dt / duration;
+    if (auto && stepped) {
+      elapsed += dt;
+      if (elapsed >= duration) {
+        if (kind === 'angled' && (active + autoplayDirection < 0 || active + autoplayDirection >= count)) {
+          autoplayDirection *= -1;
+        }
+        goTo(active + autoplayDirection);
+      }
+    } else if (auto) {
+      destination += dt * slotsPerSecond * autoplayDirection;
       if (kind === 'angled') {
-        destination += advance * autoplayDirection;
         if (destination >= count - 1) { destination = count - 1; autoplayDirection = -1; }
         if (destination <= 0) { destination = 0; autoplayDirection = 1; }
-      } else {
-        destination += advance;
       }
     }
     const smoothing = drag?.moved ? 1 : 1 - Math.exp(-dt * 11);
     position += (destination - position) * smoothing;
     if (Math.abs(destination - position) < 0.0001) position = destination;
     let moving = Math.abs(destination - position) > 0.0001 || auto;
-    if (auto || drag?.moved) {
+    if ((auto && !stepped) || drag?.moved) {
       const selectionPosition = drag?.moved ? position : destination;
       const index = kind === 'wall' ? Math.round(selectionPosition) * wallRows + primarySlots[active] % wallRows : Math.round(selectionPosition);
       const slot = kind === 'wall' ? Math.min(wrap(index, wallColumns * wallRows), slotCount - 1) : wrap(index, slotCount);
@@ -408,7 +417,7 @@ export function mountSpatial(ctx) {
     const dt = Math.min(0.05, Math.max(0.001, (time - (lastTime || time - 16.7)) / 1000));
     lastTime = time;
     const continuing = draw(dt);
-    if (continuing && inView && !document.hidden) animation = requestAnimationFrame(tick);
+    if (continuing && inView && !document.hidden) wake();
     else lastTime = 0;
   }
 

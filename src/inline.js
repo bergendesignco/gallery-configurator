@@ -101,6 +101,8 @@ function pageCode(source, options) {
   const base = settings(options.preset,{},source.type);
   const opts = {preset:options.preset, colorSource:options.colorSource, typeSource:options.typeSource};
   for(const key of ['mobileSizing','titleCustom','bodyCustom','overlayEnabled','cardBorderEnabled'])opts[key]=options[key];
+  // Older spatial layouts encoded continuous speed as seconds per slot.
+  if (['wall','ring','angled'].includes(options.preset)) opts.cardsPerMinute = options.cardsPerMinute;
   if (usesMinimumHeight(options.preset)) opts.stageHeight = options.stageHeight;
   for (const key of Object.keys(base)) {
     if (options.colorSource === 'section' && customColors.has(key)) continue;

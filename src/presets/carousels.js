@@ -196,7 +196,7 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
   root.append(status);
   const cursor = element('span', 'gc-carousel-cursor', 'Drag');
   cursor.setAttribute('aria-hidden', 'true');
-  if (preset === 'arc-tabs' || preset === 'showcase' || preset === 'arc') stage.append(cursor);
+  if (options.showDragLabel !== false && (isArc || preset === 'showcase')) stage.append(cursor);
   host.append(root);
 
   let destroyed = false;
@@ -206,6 +206,9 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
   let frame = 0;
   let lastTime = 0;
   let elapsed = 0;
+  const continuous = options.playbackMode === 'continuous';
+  const direction = options.direction === 'reverse' ? -1 : 1;
+  const cardsPerMs = clamp(finite(options.cardsPerMinute, 7.5), 1, 60) / 60000;
   let playing = !!options.autoplay && !reduced && count > 1;
   let hovered = false;
   let focused = false;
@@ -359,8 +362,9 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
       if(nativeList)nativeList.syncFocus(slot.card);
       else {const link=slot.card.querySelector('.gc-card-button');if(link)link.tabIndex=active?0:-1;}
     });
+    const progress = continuous ? modulo(direction * position + 0.5, 1) : elapsed / interval;
     dots.forEach(({ fill }, index) => {
-      fill.style.transform = `scaleX(${index === current ? clamp(elapsed / interval, 0, 1) : 0})`;
+      fill.style.transform = `scaleX(${index === current ? clamp(progress, 0, 1) : 0})`;
     });
   }
 
@@ -406,10 +410,16 @@ export function mountCarousel({ host, items = [], initialIndex = 0, options = {}
     }
     const settled = Math.abs(target - position) < 0.002 && !drag;
     if (playing && !paused() && settled) {
-      elapsed += dt;
-      if (elapsed >= interval) {
+      if (continuous) {
+        const advance = direction * dt * cardsPerMs;
+        position += advance;
+        target += advance;
+      } else {
+        elapsed += dt;
+      }
+      if (!continuous && elapsed >= interval) {
         elapsed = 0;
-        target = Math.round(position) + 1;
+        target = Math.round(position) + direction;
       }
     }
     render();
