@@ -258,16 +258,7 @@ export function startInline() {
     eye.className='gc-edit-eye';
     const dock=document.createElement('div');
     dock.className='gc-view-dock';
-    const move=document.createElement('button');
-    move.type='button';
-    move.className='gc-view-move';
-    move.textContent='Move to other corner';
     try{dock.dataset.corner=localStorage.getItem('gc-view-corner')||'right';}catch{}
-    move.onclick=()=>{
-      dock.dataset.corner=dock.dataset.corner==='left'?'right':'left';
-      try{localStorage.setItem('gc-view-corner',dock.dataset.corner);}catch{}
-      eye.focus({preventScroll:true});
-    };
     eye.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="gc-eye-slash" d="M3 3l18 18"/></svg>';
     function updateEye(){
       const mounted=[...records.values()].filter(record=>record.mounted);
@@ -308,7 +299,7 @@ export function startInline() {
       }
       updateEye();
     };
-    dock.append(eye,move);document.body.append(dock);
+    dock.append(eye);document.body.append(dock);
     updateEye();
     const stopEye=listenForEditMode(editing=>{
       if(editing && !editModeSettings)close(false);

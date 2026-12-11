@@ -14,9 +14,6 @@ button.gc-config-launch:disabled{opacity:.65;cursor:default}
 button.gc-edit-eye{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%}
 .gc-edit-eye svg{width:17px;height:17px}
 .gc-edit-eye[data-active=true] .gc-eye-slash{display:none}
-.gc-view-move{position:absolute;bottom:100%;right:0;white-space:nowrap;padding:6px 9px;border-radius:6px;font:12px/1.4 system-ui;visibility:hidden}
-.gc-view-dock[data-corner=left] .gc-view-move{right:auto;left:0}
-.gc-view-dock:is(:hover,:focus-within) .gc-view-move{visibility:visible}
 
 /* The editor needs a real hit area up to each edge. Anchor its wrappers to
    the grid cell while keeping the native grid out of intrinsic sizing. */
